@@ -1,0 +1,27 @@
+services:
+  otel-collector:
+    container_name: otel-collector
+    image: otel/opentelemetry-collector-contrib:latest
+    volumes:
+      - ./collector.yaml:/etc/otelcol-contrib/collector.yaml
+    command: ["--config", "/etc/otelcol-contrib/collector.yaml"]
+    ports:
+      - "4318:4318"
+    networks:
+      - otel
+
+  my-service:
+    container_name: calculator
+    image: eclipse-temurin:25
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: ["sleep", "3600"]
+    networks:
+      - otel
+
+networks:
+  otel:
+    driver: bridge
